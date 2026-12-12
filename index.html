@@ -1,63 +1,65 @@
 <!doctype html>
 <html lang="fr">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>PÉPITE SCANNER</title>
+<meta name="description" content="Recherche de bonnes affaires sur les marketplaces.">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
-:root{--bg:#0b0d0c;--panel:#141816;--panel2:#1b211e;--line:#29332d;--text:#f4f7f4;--muted:#9aa69e;--lime:#c8f169}
-*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 85% 0%,#1b2a1e 0,transparent 35%),var(--bg);color:var(--text);font:15px/1.5 Inter,system-ui,Arial,sans-serif}
-.wrap{max-width:980px;margin:auto;padding:26px 20px 60px}.top{display:flex;justify-content:space-between;align-items:center;gap:14px;margin-bottom:36px}.brand{font-weight:900;letter-spacing:1.6px;font-size:19px}.brand span{color:var(--lime)}.pill{border:1px solid var(--line);border-radius:30px;padding:7px 12px;color:var(--muted);font-size:12px}
-h1{font-size:clamp(36px,7vw,62px);line-height:1;letter-spacing:-2px;margin:0 0 14px}h1 em{font-style:normal;color:var(--lime)}.sub{color:var(--muted);max-width:650px;margin:0 0 28px}
-.panel{background:linear-gradient(145deg,var(--panel),#111512);border:1px solid var(--line);border-radius:20px;padding:clamp(18px,4vw,28px)}.panel h2{font-size:18px;margin:0 0 5px}.muted{color:var(--muted);font-size:13px;margin:0 0 20px}
-.field{display:grid;gap:7px;margin:15px 0}.field label{font-size:12px;color:var(--muted)}input,select{width:100%;background:#0d110f;border:1px solid var(--line);color:var(--text);border-radius:11px;padding:14px;font:inherit;outline:none}input:focus,select:focus{border-color:var(--lime)}.row{display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:12px}
-.sources{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:17px 0}.source{display:flex;gap:9px;align-items:center;background:#101512;border:1px solid var(--line);border-radius:12px;padding:12px;font-size:13px}.source input{width:17px;height:17px;accent-color:#c8f169}
-.btn{border:0;border-radius:12px;padding:15px 18px;background:var(--lime);color:#12170d;font-weight:900;cursor:pointer;width:100%;font-size:15px;margin-top:8px}.btn:hover{filter:brightness(1.05)}
-.results{display:grid;gap:10px;margin-top:18px}.result{background:var(--panel2);border:1px solid var(--line);border-radius:13px;padding:14px;display:flex;justify-content:space-between;align-items:center;gap:12px}.result a{color:var(--lime);font-weight:700;text-decoration:none}.result small{display:block;color:var(--muted);margin-top:3px}.notice{border:1px solid #554b2d;background:#211e14;color:#e5d7a2;border-radius:12px;padding:13px;font-size:12px;margin-top:17px}
-@media(max-width:680px){.row{grid-template-columns:1fr 1fr}.row .field:first-child{grid-column:span 2}.sources{grid-template-columns:1fr}.wrap{padding:20px 14px 40px}}
-</style>
-</head>
-<body><main class="wrap">
-<header class="top"><div class="brand">💎 PÉPITE <span>SCANNER</span></div><div class="pill">RECHERCHE DE PÉPITES</div></header>
-<h1>Trouve l’article.<br><em>On cherche le prix.</em></h1>
-<p class="sub">Entre le nom de l’article, choisis ta taille et ton budget maximum. Lance ensuite la recherche sur les plateformes sélectionnées.</p>
+:root{color-scheme:dark;--bg:#0b100e;--panel:#151d19;--line:#28362e;--lime:#c8f36a;--muted:#9ba99f}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 50% -10%,#253329,#0b100e 55%);color:#f4f7f3;font:16px system-ui,Arial,sans-serif}
+header{padding:22px max(18px,calc((100% - 1120px)/2));border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:12px}
+.brand{font-weight:900;letter-spacing:1.5px;font-size:22px}.brand span{color:var(--lime)}button,input,select{font:inherit}button{cursor:pointer;border:0;border-radius:12px;padding:12px 16px;font-weight:750;background:var(--lime);color:#10150e}button.secondary{background:#26332b;color:#eaf1e9;border:1px solid var(--line)}button:disabled{opacity:.5;cursor:not-allowed}
+main{max-width:1120px;margin:30px auto;padding:0 18px}.hero h1{font-size:clamp(30px,5vw,52px);line-height:1.02;margin:0 0 10px}.hero p,.muted{color:var(--muted)}.layout{display:grid;grid-template-columns:280px 1fr;gap:18px;margin-top:25px}
+.panel{background:#121a16;border:1px solid var(--line);border-radius:18px;padding:18px}.field{display:block;margin:13px 0}.field label{display:block;color:#b9c5bc;font-size:13px;margin-bottom:7px}.field input,.field select{width:100%;padding:12px;background:#0b110e;border:1px solid var(--line);border-radius:10px;color:white}
+.checks{display:flex;flex-wrap:wrap;gap:8px}.pill{padding:9px 12px;border:1px solid var(--line);border-radius:999px;color:#dce7de;background:#101713}.pill.active{border-color:var(--lime);color:var(--lime)}
+.results-head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:13px;margin-top:16px}.item{overflow:hidden;background:var(--panel);border:1px solid var(--line);border-radius:15px}.item img{width:100%;height:180px;object-fit:contain;background:#e8e8e8}.item-body{padding:13px}.item h3{font-size:15px;line-height:1.3;margin:0 0 8px}.price{color:var(--lime);font-weight:900;font-size:20px}.small{font-size:12px;color:var(--muted)}.item-actions{display:flex;gap:8px;margin-top:12px}.item-actions a{color:var(--lime);font-weight:700;text-decoration:none;padding:9px 0}.item-actions button{padding:8px 10px}
+.status{padding:12px;border:1px solid #63542a;background:#211e13;border-radius:12px;color:#e8d99c;margin-top:14px;font-size:13px}.empty{padding:35px 15px;text-align:center;border:1px dashed var(--line);border-radius:15px;color:var(--muted)}
+.modal{position:fixed;inset:0;background:#000b;display:none;place-items:center;padding:18px}.modal.open{display:grid}.modal-card{width:min(420px,100%);background:#121a16;border:1px solid var(--line);border-radius:18px;padding:20px}.modal-card input{width:100%;margin:7px 0;padding:12px;background:#0b110e;color:white;border:1px solid var(--line);border-radius:10px}
+@media(max-width:760px){.layout{grid-template-columns:1fr}header{align-items:flex-start}.hero h1{font-size:36px}}
+</style></head>
+<body>
+<header><div class="brand">PÉPITE <span>SCANNER</span></div><div style="display:flex;gap:8px"><button class="secondary" id="favoritesBtn">♡ Favoris</button><button id="accountBtn">Connexion</button></div></header>
+<main>
+<section class="hero"><h1>La bonne affaire.<br><span style="color:var(--lime)">Avant les autres.</span></h1><p>Recherche des articles, compare les prix et garde tes trouvailles.</p></section>
+<div class="layout">
+<aside class="panel">
+<h2 style="margin:0 0 12px">Ta recherche</h2>
+<div class="field"><label for="query">Nom de l'article</label><input id="query" placeholder="Ex. Nike Air Max 95"></div>
+<div class="field"><label for="category">Catégorie</label><select id="category"><option value="">Toutes les catégories</option><option>Chaussures</option><option>Vêtements</option><option>Pantalons</option><option>Vestes</option><option>Accessoires</option><option>Sacs</option></select></div>
+<div class="field"><label for="size">Taille</label><input id="size" placeholder="Ex. 38, M, 42"></div>
+<div class="field"><label for="maxPrice">Prix maximum (€)</label><input id="maxPrice" type="number" min="1" step="1" placeholder="Ex. 50"></div>
+<div class="field"><label>Plateformes</label><div class="checks"><button class="pill active" data-market="ebay">eBay</button><button class="pill" data-market="vinted">Vinted</button><button class="pill" data-market="leboncoin">Leboncoin</button></div></div>
+<button id="searchBtn" style="width:100%;margin-top:8px">LANCER LA RECHERCHE ↗</button>
+<div class="status">La recherche eBay utilise l'API officielle après configuration. Vinted et Leboncoin ne sont pas activés tant qu'un accès autorisé n'est pas disponible.</div>
+</aside>
 <section class="panel">
-<h2>🔎 Que veux-tu trouver ?</h2>
-<p class="muted">Une recherche simple : article + taille + prix maximum.</p>
-<div class="field"><label for="item">Nom de l’article ou mots-clés</label><input id="item" placeholder="Ex. Nike Dunk Low Panda, veste The North Face..." autocomplete="off"></div>
-<div class="row">
-<div class="field"><label for="size">Taille</label><select id="size">
-<option value="">Toutes les tailles</option>
-<option>XXS</option><option>XS</option><option>S</option><option>M</option><option>L</option><option>XL</option><option>XXL</option>
-<option>34</option><option>35</option><option>36</option><option>37</option><option>38</option><option>39</option><option>40</option><option>41</option><option>42</option><option>43</option><option>44</option><option>45</option><option>46</option><option>47</option>
-</select></div>
-<div class="field"><label for="budget">Prix maximum (€)</label><input id="budget" type="number" min="1" step="1" placeholder="Ex. 50"></div>
-</div>
-<div class="field"><label>Où chercher ?</label><div class="sources">
-<label class="source"><input type="checkbox" id="vinted" checked> Vinted</label>
-<label class="source"><input type="checkbox" id="leboncoin" checked> Leboncoin</label>
-<label class="source"><input type="checkbox" id="ebay" checked> eBay</label>
-</div></div>
-<button class="btn" onclick="searchAll()">LANCER LA RECHERCHE ↗</button>
-<div id="results" class="results" aria-live="polite"></div>
-<div class="notice"><strong>À savoir :</strong> cette version ouvre des recherches publiques pour chaque plateforme. Elle ne peut pas lire toutes les annonces ni garantir l’exhaustivité : certains résultats ne sont pas indexés, et les filtres de taille/prix peuvent devoir être ajustés sur le site. Une vraie analyse automatique nécessite des API ou autorisations officielles de chaque plateforme.</div>
+<div class="results-head"><div><h2 id="resultsTitle" style="margin:0">Résultats</h2><div class="small" id="resultCount">Prêt à chercher</div></div><button class="secondary" id="clearBtn">Effacer</button></div>
+<div id="results" class="grid"><div class="empty" style="grid-column:1/-1">Entre un article et lance ta recherche pour afficher les annonces disponibles.</div></div>
 </section>
+</div>
 </main>
+<div class="modal" id="accountModal"><div class="modal-card"><div style="display:flex;justify-content:space-between;align-items:center"><h2>Ton compte</h2><button class="secondary" id="closeModal">✕</button></div><p class="muted" id="authHint">Connecte-toi pour synchroniser tes favoris.</p><input id="email" type="email" placeholder="Adresse e-mail"><input id="password" type="password" placeholder="Mot de passe"><div style="display:flex;gap:8px;margin-top:10px"><button id="signIn">Connexion</button><button class="secondary" id="signUp">Créer un compte</button></div><button class="secondary" id="signOut" style="display:none;margin-top:12px">Déconnexion</button></div></div>
 <script>
-function searchAll(){
- const item=document.getElementById('item').value.trim();
- const size=document.getElementById('size').value;
- const budget=document.getElementById('budget').value.trim();
- if(!item){alert('Entre le nom de l’article à rechercher.');return}
- const terms=[item,size?'taille '+size:'',budget?'moins de '+budget+' euros':''].filter(Boolean).join(' ');
- const q=encodeURIComponent(terms);
- const list=[];
- if(document.getElementById('vinted').checked) list.push({name:'Vinted',url:'https://www.google.com/search?q='+encodeURIComponent('site:vinted.fr '+terms)});
- if(document.getElementById('leboncoin').checked) list.push({name:'Leboncoin',url:'https://www.google.com/search?q='+encodeURIComponent('site:leboncoin.fr '+terms)});
- if(document.getElementById('ebay').checked) list.push({name:'eBay',url:'https://www.ebay.fr/sch/i.html?_nkw='+q});
- if(!list.length){alert('Sélectionne au moins une plateforme.');return}
- const results=document.getElementById('results');
- results.innerHTML='<p class="muted">Recherches préparées pour « '+escapeHtml(terms)+' » :</p>'+list.map(x=>'<div class="result"><div><strong>'+x.name+'</strong><small>Ouvrir les résultats de recherche</small></div><a href="'+x.url+'" target="_blank" rel="noopener noreferrer">Voir les annonces ↗</a></div>').join('');
-}
-function escapeHtml(s){return s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+const SUPABASE_URL = ""; // À renseigner après création du projet Supabase
+const SUPABASE_ANON_KEY = ""; // Clé publique anon uniquement, jamais la clé service_role
+const sb = (SUPABASE_URL && SUPABASE_ANON_KEY) ? window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY) : null;
+let selected = new Set(["ebay"]), currentUser = null, showingFavorites = false, lastResults = [];
+const $ = id => document.getElementById(id);
+document.querySelectorAll("[data-market]").forEach(b=>b.onclick=()=>{const m=b.dataset.market;if(selected.has(m))selected.delete(m);else selected.add(m);b.classList.toggle("active",selected.has(m));});
+function money(v){return v ? Number(v).toLocaleString("fr-FR",{style:"currency",currency:"EUR"}) : "Prix non indiqué"}
+function card(item){return `<article class="item"><img src="${item.image || ""}" alt="" onerror="this.style.display='none'"><div class="item-body"><h3>${escapeHtml(item.title||"Article sans titre")}</h3><div class="price">${money(item.price)}</div><div class="small">${escapeHtml(item.market||"eBay")} · ${escapeHtml(item.size||"Taille non précisée")}</div><div class="item-actions"><a href="${item.url}" target="_blank" rel="noopener">Voir l'annonce ↗</a><button class="secondary" data-fav="${encodeURIComponent(item.id)}">♡</button></div></div></article>`}
+function escapeHtml(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+function render(items){$("results").innerHTML=items.length?items.map(card).join(""):'<div class="empty" style="grid-column:1/-1">Aucun résultat disponible.</div>';$("resultCount").textContent=items.length+" annonce(s) affichée(s)";document.querySelectorAll("[data-fav]").forEach(b=>b.onclick=()=>toggleFavorite(decodeURIComponent(b.dataset.fav)));}
+async function search(){showingFavorites=false;const q=$("query").value.trim();if(!q){$("resultCount").textContent="Entre le nom d'un article.";return;}if(!selected.has("ebay")){$("results").innerHTML='<div class="empty" style="grid-column:1/-1">Sélectionne eBay pour lancer une recherche connectée. Les autres plateformes attendent un accès autorisé.</div>';return;}
+$("results").innerHTML='<div class="empty" style="grid-column:1/-1">Recherche en cours…</div>';
+if(!sb){$("results").innerHTML='<div class="empty" style="grid-column:1/-1">Le site est installé en mode aperçu. Configure Supabase et la fonction eBay pour activer les recherches réelles et les comptes.</div>';return;}
+try{const {data:{session}}=await sb.auth.getSession();if(!session)throw new Error("Connecte-toi pour utiliser la recherche.");const {data,error}=await sb.functions.invoke("search",{body:{q,category:$("category").value,size:$("size").value,maxPrice:$("maxPrice").value}});if(error)throw error;lastResults=data.items||[];render(lastResults);}catch(e){$("results").innerHTML=`<div class="empty" style="grid-column:1/-1">${escapeHtml(e.message||"Erreur de recherche")}</div>`;}}
+async function toggleFavorite(id){const item=lastResults.find(x=>x.id===id);if(!item)return;if(!sb||!currentUser){const fav=JSON.parse(localStorage.getItem("pepite_favs")||"[]");const exists=fav.some(x=>x.id===id);localStorage.setItem("pepite_favs",JSON.stringify(exists?fav.filter(x=>x.id!==id):[...fav,item]));alert(exists?"Retiré des favoris locaux.":"Ajouté aux favoris sur cet appareil.");return;}const {data:old}=await sb.from("favorites").select("id").eq("user_id",currentUser.id).eq("item_id",id).maybeSingle();if(old)await sb.from("favorites").delete().eq("id",old.id);else await sb.from("favorites").insert({user_id:currentUser.id,item_id:id,item});}
+async function loadFavorites(){showingFavorites=true;if(sb&&currentUser){const {data,error}=await sb.from("favorites").select("item").order("created_at",{ascending:false});if(error){alert(error.message);return;}render((data||[]).map(x=>x.item));}else render(JSON.parse(localStorage.getItem("pepite_favs")||"[]"));}
+async function refreshAuth(){if(!sb){$("authHint").textContent="Mode aperçu : les favoris sont conservés sur cet appareil. Configure Supabase pour activer les comptes.";return;}const {data:{session}}=await sb.auth.getSession();currentUser=session?.user||null;$("accountBtn").textContent=currentUser?"Mon compte":"Connexion";$("signOut").style.display=currentUser?"block":"none";$("authHint").textContent=currentUser?("Connecté : "+currentUser.email):"Connecte-toi pour synchroniser tes favoris.";}
+$("searchBtn").onclick=search;$("favoritesBtn").onclick=loadFavorites;$("clearBtn").onclick=()=>{lastResults=[];$("results").innerHTML='<div class="empty" style="grid-column:1/-1">Recherche effacée.</div>';$("resultCount").textContent="Prêt à chercher";};$("accountBtn").onclick=()=>$("accountModal").classList.add("open");$("closeModal").onclick=()=>$("accountModal").classList.remove("open");
+$("signIn").onclick=async()=>{if(!sb)return alert("Configuration Supabase nécessaire.");const {error}=await sb.auth.signInWithPassword({email:$("email").value,password:$("password").value});if(error)alert(error.message);else{$("accountModal").classList.remove("open");refreshAuth();}};
+$("signUp").onclick=async()=>{if(!sb)return alert("Configuration Supabase nécessaire.");const {error}=await sb.auth.signUp({email:$("email").value,password:$("password").value});alert(error?error.message:"Vérifie ton e-mail pour confirmer ton compte.");};
+$("signOut").onclick=async()=>{await sb.auth.signOut();refreshAuth();};if(sb)sb.auth.onAuthStateChange(refreshAuth);refreshAuth();
 </script></body></html>
